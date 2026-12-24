@@ -18,6 +18,8 @@ overrides:
   ws: 8.23.1
   # Dependabot alert: every 7.x to 10.x is affected, and they are only reached through eslint/typescript-eslint tooling
   'minimatch@>=7 <11': 11.0.1
+  # Trivy (CVE-2026-145164, CVE-2026-145165): only reached through html-to-react > htmlparser2 9, which still asks for 3.x
+  'domutils@<4.1.0': 4.1.2
 
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
