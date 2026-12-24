@@ -1,6 +1,6 @@
 import { QueryKey, useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosResponse } from 'axios';
 
+import { HttpResponse } from 'src/services/http';
 import { UnifiedErrorResponse, UnifiedErrorResponseTypes } from 'src/types';
 import { httpResponseMapper } from 'src/utils/common';
 
@@ -49,7 +49,7 @@ interface Options<TData, TVars> {
  * Wraps a request into a mutation whose error is a `UnifiedErrorResponse`, and refetches the listed queries on success
  */
 export function useApiMutation<TData, TVars = void>(
-  request: (variables: TVars) => Promise<AxiosResponse<TData>>,
+  request: (variables: TVars) => Promise<HttpResponse<TData>>,
   options: Options<TData, TVars> = {}
 ) {
   const queryClient = useQueryClient();

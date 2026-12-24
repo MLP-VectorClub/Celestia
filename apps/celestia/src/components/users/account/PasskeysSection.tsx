@@ -170,7 +170,7 @@ export const PasskeysSection: FC = () => {
       setProof('');
       await list.refetch();
     } catch (err) {
-      const mapped = typeof err === 'object' && err !== null && 'isAxiosError' in err ? httpResponseMapper(err) : null;
+      const mapped = typeof err === 'object' && err !== null && 'isHttpError' in err ? httpResponseMapper(err) : null;
       const fields = fieldErrors(mapped);
       if (fields.currentPassword || fields.code) setFieldError(fields.currentPassword ?? fields.code);
       else if (isAlreadyRegistered(err)) setFailure(t('users.account.passkeys.alreadyHere'));

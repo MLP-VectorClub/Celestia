@@ -1,8 +1,8 @@
-import { AxiosRequestConfig } from 'axios';
 import { IncomingMessage } from 'http';
 import { pick } from 'lodash';
 
 import { APP_HOST } from 'src/config';
+import { HttpConfig } from 'src/services/http';
 
 /**
  * The address of the visitor a server-side request is made for, as the reverse proxy in front of Next.js reports it (`X-Real-IP`, or the first address
@@ -20,13 +20,13 @@ export class Service {
     this.request = req;
   }
 
-  protected getRequestOptions(): undefined | AxiosRequestConfig {
+  protected getRequestOptions(): undefined | HttpConfig {
     if (this.request) {
       const address = visitorAddress(this.request.headers);
       return {
         headers: {
           // The API keeps the user agent and address of the visitor on their session (the list of sessions in their account), so a request made for them
-          // has to carry theirs, not axios's
+          // has to carry theirs, not the server's
           ...pick(this.request.headers, ['authorization', 'cookie', 'user-agent']),
           // The API only accepts a session cookie from requests that come from the front end (Sanctum checks Referer, then Origin), and these do, whatever
           // site the visitor came from. Without a cookie there is no session to accept, and the API must not start one either: a request that looks like the

@@ -68,7 +68,7 @@ describe('EventEntryActions', () => {
 
   it('shows a validation error beside its field and keeps the dialog open', async () => {
     service.update.mockRejectedValue({
-      isAxiosError: true,
+      isHttpError: true,
       response: { status: 422, data: { message: 'invalid', errors: { title: ['Entry title must be between 2 and 64 characters long'] } } },
     });
     const { screen } = renderActions();
@@ -81,7 +81,7 @@ describe('EventEntryActions', () => {
   });
 
   it('says so when the entry cannot be loaded', async () => {
-    service.get.mockRejectedValue({ isAxiosError: true, response: { status: 403, data: { message: 'This event has ended' } } });
+    service.get.mockRejectedValue({ isHttpError: true, response: { status: 403, data: { message: 'This event has ended' } } });
     const { screen } = renderActions();
     await (await screen).getByRole('button', { name: 'Edit' }).click();
     await expect.element((await screen).getByRole('alert')).toBeVisible();

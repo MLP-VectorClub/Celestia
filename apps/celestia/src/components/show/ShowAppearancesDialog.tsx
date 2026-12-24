@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import Axios from 'axios';
 import { useTranslations } from 'next-intl';
 import { FC, useEffect, useState } from 'react';
 
 import { FormDialog } from 'src/components/shared/dialogs/FormDialog';
 import { TransferItem, TransferList } from 'src/components/shared/dialogs/TransferList';
 import { describeApiError, useApiMutation } from 'src/hooks';
+import http from 'src/services/http';
 import { ENDPOINTS } from 'src/utils';
 
 interface ShowAppearances {
@@ -25,7 +25,7 @@ export const ShowAppearancesDialog: FC<PropTypes> = ({ showId, isOpen, onClose }
   const [selected, setSelected] = useState<number[]>([]);
   const source = useQuery({
     queryKey: ['show-appearances', showId],
-    queryFn: () => Axios.get<ShowAppearances>(`/show/${showId}/appearances`).then((r) => r.data),
+    queryFn: () => http.get<ShowAppearances>(`/show/${showId}/appearances`).then((r) => r.data),
     enabled: isOpen,
     staleTime: 0,
     gcTime: 0,
@@ -34,7 +34,7 @@ export const ShowAppearancesDialog: FC<PropTypes> = ({ showId, isOpen, onClose }
     if (source.data) setSelected(source.data.linkedIds);
   }, [source.data]);
 
-  const save = useApiMutation(() => Axios.put<unknown>(`/show/${showId}/appearances`, { ids: selected }), {
+  const save = useApiMutation(() => http.put<unknown>(`/show/${showId}/appearances`, { ids: selected }), {
     invalidate: [[ENDPOINTS.SHOW_BY_ID({ id: showId })]],
     onSuccess: onClose,
   });

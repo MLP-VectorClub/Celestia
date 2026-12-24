@@ -27,7 +27,7 @@ vi.mock('src/components/shared/InlineIcon', () => ({ default: () => null }));
 vi.mock('qrcode', () => ({ toDataURL: () => Promise.resolve('data:image/png;base64,AAAA') }));
 
 const validationError = (field: string, message: string) => ({
-  isAxiosError: true,
+  isHttpError: true,
   response: { status: 422, data: { message, errors: { [field]: [message] } }, headers: {} },
 });
 

@@ -1,5 +1,4 @@
 import { PostItem, ShowListItem } from '@went.tf/mlp-vectorclub-api-types';
-import Axios from 'axios';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { FC, useState } from 'react';
@@ -11,6 +10,7 @@ import InlineIcon from 'src/components/shared/InlineIcon';
 import TimeAgo from 'src/components/shared/TimeAgo';
 import { describeApiError, useApiMutation, useAuth } from 'src/hooks';
 import { PATHS } from 'src/paths';
+import http from 'src/services/http';
 import { PostService } from 'src/services/posts';
 import { UnifiedErrorResponse } from 'src/types';
 import { httpResponseMapper } from 'src/utils';
@@ -35,7 +35,7 @@ export const RequestRouletteDialog: FC<{ isOpen: boolean; onClose: () => void }>
     setError(null);
     setImageFailed(false);
     try {
-      const { data } = await Axios.get<{ post: Suggestion }>('/posts/requests/suggestion', {
+      const { data } = await http.get<{ post: Suggestion }>('/posts/requests/suggestion', {
         params: loaded.length ? { alreadyLoaded: loaded.join(',') } : {},
       });
       setLoaded((ids) => [...ids, data.post.id]);

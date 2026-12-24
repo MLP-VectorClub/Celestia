@@ -23,7 +23,7 @@ vi.mock('src/services', () => ({
 const user = { id: 3, name: 'Tester' };
 const service = vi.mocked(UserService);
 const ok = (data: unknown) => Promise.resolve({ data, status: 200, headers: {} }) as never;
-const fail = (status: number, data: unknown) => Promise.reject({ isAxiosError: true, response: { status, data, headers: {} } }) as never;
+const fail = (status: number, data: unknown) => Promise.reject({ isHttpError: true, response: { status, data, headers: {} } }) as never;
 
 const makeStore = () => {
   const queryCache = new QueryClient();

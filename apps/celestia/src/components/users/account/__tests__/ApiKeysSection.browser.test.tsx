@@ -92,7 +92,7 @@ describe('ApiKeysSection', () => {
 
   it('shows a wrong password beside the field', async () => {
     state.api.createApiKey.mockRejectedValue({
-      isAxiosError: true,
+      isHttpError: true,
       response: { status: 422, data: { message: 'bad', errors: { currentPassword: ['The current password is incorrect'] } }, headers: {} },
     });
     const screen = await renderSection();

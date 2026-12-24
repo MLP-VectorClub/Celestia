@@ -1,6 +1,6 @@
-import { AxiosError } from 'axios';
 import { ServerResponse } from 'http';
 
+import { HttpError } from 'src/services/http';
 import { UnifiedErrorResponseTypes } from 'src/types';
 
 /** A server-side data fetch that failed in a way that is not about this page (rate limited, API down), so the page can't be shown */
@@ -14,7 +14,7 @@ export interface FetchFailure {
 export const isPageFailure = (status: number): boolean => status === 429 || status === 403 || status >= 500;
 
 /**
- * The HTTP status and wait time of a failed request, as an Axios error or as one of the app's mapped errors. No answer at all (the API is
+ * The HTTP status and wait time of a failed request, as an http error or as one of the app's mapped errors. No answer at all (the API is
  * unreachable) counts as 503, anything else that went wrong while fetching as 500
  */
 export function describeFailure(e: unknown): { status: number; retryAfter: number | null } {
@@ -24,14 +24,14 @@ export function describeFailure(e: unknown): { status: number; retryAfter: numbe
   };
 
   if (typeof e === 'object' && e !== null) {
-    const response = (e as AxiosError).response;
+    const response = (e as HttpError).response;
     if (response?.status) return { status: response.status, retryAfter: toSeconds(response.headers?.['retry-after']) };
 
     const mapped = e as { type?: string; httpStatus?: number; retryAfter?: unknown };
     if (mapped.type === UnifiedErrorResponseTypes.RATE_LIMITED) return { status: 429, retryAfter: toSeconds(mapped.retryAfter) };
     if (mapped.type === UnifiedErrorResponseTypes.BACKEND_DOWN) return { status: 503, retryAfter: null };
     if (mapped.httpStatus) return { status: mapped.httpStatus, retryAfter: null };
-    if ((e as AxiosError).isAxiosError) return { status: 503, retryAfter: null };
+    if ((e as HttpError).isHttpError) return { status: 503, retryAfter: null };
   }
   return { status: 500, retryAfter: null };
 }

@@ -1,8 +1,8 @@
-import { AxiosError } from 'axios';
 import { range as _range, get, isPlainObject, omit } from 'lodash';
 import { GetServerSidePropsContext } from 'next';
 
 import { APP_HOST } from 'src/config';
+import { HttpError } from 'src/services/http';
 import { UnifiedErrorResponse, UnifiedErrorResponseTypes, isValidationErrorResponse } from 'src/types';
 import { describeFailure, isPageFailure, recordFetchFailure } from 'src/utils/fetch-failure';
 import { setResponseStatus } from 'src/utils/initial-prop-helpers';
@@ -32,9 +32,9 @@ export const paginationParam = (page: number): number | undefined => (page === 1
 export const range = (start: number, end: number, step = 1): number[] => _range(start, end + step, step);
 
 const httpStatusOf = (err: unknown): number | undefined =>
-  typeof err === 'object' && err !== null && 'isAxiosError' in err ? (err as AxiosError).response?.status : undefined;
+  typeof err === 'object' && err !== null && 'isHttpError' in err ? (err as HttpError).response?.status : undefined;
 
-const mapHttpResponse = (err: AxiosError | unknown): UnifiedErrorResponse => {
+const mapHttpResponse = (err: HttpError | unknown): UnifiedErrorResponse => {
   const statusCode = httpStatusOf(err) ?? 0;
   switch (statusCode) {
     case 503: {
@@ -92,7 +92,7 @@ const mapHttpResponse = (err: AxiosError | unknown): UnifiedErrorResponse => {
   }
 };
 
-export const httpResponseMapper = (err: AxiosError | unknown): UnifiedErrorResponse => {
+export const httpResponseMapper = (err: HttpError | unknown): UnifiedErrorResponse => {
   const httpStatus = httpStatusOf(err);
   return { ...mapHttpResponse(err), ...(httpStatus ? { httpStatus } : {}) } as UnifiedErrorResponse;
 };
@@ -109,5 +109,5 @@ export const handleDataFetchingError = (ctx: GetServerSidePropsContext, e: unkno
   setResponseStatus(ctx, status);
   if (isPageFailure(status) && ctx.res) recordFetchFailure(ctx.res, { status, retryAfter });
   // Expected for visitors (missing page, not signed in, not allowed, rate limited) and not worth a log line each time
-  if (![403, 404, 429].includes(status)) console.error(e instanceof Error && 'response' in e ? (e as AxiosError).response : e);
+  if (![403, 404, 429].includes(status)) console.error(e instanceof Error && 'response' in e ? (e as HttpError).response : e);
 };

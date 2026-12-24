@@ -1,17 +1,17 @@
-import Axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AccountService } from 'src/services/account';
 import { AdminService } from 'src/services/admin';
 import { AppearanceEditService } from 'src/services/appearance-edit';
 import { ColorGroupService } from 'src/services/color-groups';
+import http from 'src/services/http';
 import { PostService } from 'src/services/posts';
 import { TagService } from 'src/services/tags';
 import { UserAdminService } from 'src/services/user-admin';
 
-vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
+vi.mock('src/services/http', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 
-const axios = vi.mocked(Axios);
+const client = vi.mocked(http);
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -23,10 +23,10 @@ const run = (cases: Case[]) =>
   it.each(cases)('%s', (_name, call, method, url, ...rest) => {
     call();
     for (const other of ['get', 'post', 'put', 'delete'] as Method[]) {
-      if (other !== method) expect(axios[other]).not.toHaveBeenCalled();
+      if (other !== method) expect(client[other]).not.toHaveBeenCalled();
     }
-    expect(axios[method]).toHaveBeenCalledTimes(1);
-    expect(axios[method].mock.calls[0]).toEqual([url, ...rest]);
+    expect(client[method]).toHaveBeenCalledTimes(1);
+    expect(client[method].mock.calls[0]).toEqual([url, ...rest]);
   });
 
 describe('AppearanceEditService', () => {
@@ -73,7 +73,7 @@ describe('AppearanceEditService', () => {
   it('uploads a sprite as a form with the file under "sprite"', () => {
     const file = new File(['x'], 'sprite.png', { type: 'image/png' });
     AppearanceEditService.uploadSprite(4, file);
-    const [url, body] = axios.post.mock.calls[0] as [string, FormData];
+    const [url, body] = client.post.mock.calls[0] as [string, FormData];
     expect(url).toBe('/appearances/4/sprite');
     expect(body.get('sprite')).toBe(file);
   });
@@ -81,7 +81,7 @@ describe('AppearanceEditService', () => {
   it('sends an SVG for sanitizing as a form with the file under "file"', () => {
     const file = new File(['<svg/>'], 'cm.svg', { type: 'image/svg+xml' });
     AppearanceEditService.sanitizeSvg(4, file);
-    const [url, body] = axios.post.mock.calls[0] as [string, FormData];
+    const [url, body] = client.post.mock.calls[0] as [string, FormData];
     expect(url).toBe('/appearances/4/sanitize-svg');
     expect(body.get('file')).toBe(file);
   });
@@ -164,7 +164,7 @@ describe('AccountService', () => {
 
   it('signs out everywhere with a form body', () => {
     AccountService.signOutEverywhere();
-    const [url, body] = axios.post.mock.calls[0] as [string, URLSearchParams];
+    const [url, body] = client.post.mock.calls[0] as [string, URLSearchParams];
     expect(url).toBe('/users/signout');
     expect(body.toString()).toBe('everywhere=1');
   });

@@ -65,7 +65,7 @@ export function usePasskeyAutofill(active: boolean) {
  */
 export const passkeyErrorMessage = (error: unknown, fallback: string): string | null => {
   if (isCeremonyEnd(error)) return null;
-  if (typeof error === 'object' && error !== null && 'isAxiosError' in error) return describeApiError(httpResponseMapper(error));
+  if (typeof error === 'object' && error !== null && 'isHttpError' in error) return describeApiError(httpResponseMapper(error));
   return fallback;
 };
 

@@ -1,6 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { SlimGuideTag, TagListItem } from '@went.tf/mlp-vectorclub-api-types';
-import Axios from 'axios';
 import { useTranslations } from 'next-intl';
 import { FC, useState } from 'react';
 import { Alert, Button } from 'reactstrap';
@@ -10,6 +9,7 @@ import { ActionMenu } from 'src/components/shared/ActionMenu';
 import InlineIcon from 'src/components/shared/InlineIcon';
 import { useDialog } from 'src/components/shared/dialogs/DialogProvider';
 import { describeApiError, useAuth, useConfig } from 'src/hooks';
+import http from 'src/services/http';
 import { TagService } from 'src/services/tags';
 import { UnifiedErrorResponse } from 'src/types';
 import { ENDPOINTS, httpResponseMapper } from 'src/utils';
@@ -57,7 +57,7 @@ export const TagMenu: FC<{ tag: SlimGuideTag; appearanceId: number }> = ({ tag, 
   const load = async () => {
     setError(null);
     try {
-      return (await Axios.get<TagListItem>(`/tags/${tag.id}`)).data;
+      return (await http.get<TagListItem>(`/tags/${tag.id}`)).data;
     } catch (e) {
       setError(httpResponseMapper(e));
       return null;

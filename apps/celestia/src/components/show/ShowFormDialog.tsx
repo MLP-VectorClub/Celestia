@@ -1,4 +1,3 @@
-import { AxiosResponse } from 'axios';
 import { useTranslations } from 'next-intl';
 import { FC, useEffect, useState } from 'react';
 import { FormGroup, FormText, Input, Label } from 'reactstrap';
@@ -6,6 +5,7 @@ import { FormGroup, FormText, Input, Label } from 'reactstrap';
 import { FormDialog } from 'src/components/shared/dialogs/FormDialog';
 import { describeApiError, fieldErrors, useApiMutation, useConfig } from 'src/hooks';
 import { PATHS } from 'src/paths';
+import { HttpResponse } from 'src/services/http';
 import { ShowAdminService } from 'src/services/show-admin';
 import { ShowEntry } from 'src/types/api-alias';
 import { ENDPOINTS } from 'src/utils';
@@ -78,7 +78,7 @@ export const ShowFormDialog: FC<PropTypes> = ({ category, show, isOpen, onClose,
         ...(no ? { no: Number(no) } : {}),
         ...(isEpisode ? { season: Number(season), episode: Number(episode), twoparter: Number(twoparter) as unknown as boolean } : {}),
       };
-      return (show ? ShowAdminService.update(show.id, body) : ShowAdminService.create(body)) as Promise<AxiosResponse<{ id?: number }>>;
+      return (show ? ShowAdminService.update(show.id, body) : ShowAdminService.create(body)) as Promise<HttpResponse<{ id?: number }>>;
     },
     {
       invalidate: show ? [[ENDPOINTS.SHOW_BY_ID({ id: show.id })]] : [],

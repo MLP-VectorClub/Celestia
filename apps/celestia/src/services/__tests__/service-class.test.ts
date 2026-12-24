@@ -1,8 +1,8 @@
-import Axios from 'axios';
 import { IncomingMessage } from 'http';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { APP_HOST } from 'src/config';
+import http from 'src/services/http';
 import { ResourceService } from 'src/services/resource';
 import { visitorAddress } from 'src/services/service-class';
 
@@ -26,7 +26,7 @@ describe('requests made for a visitor', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const headersOf = async (incoming: Record<string, string>) => {
-    const get = vi.spyOn(Axios, 'get').mockResolvedValue({ data: {} });
+    const get = vi.spyOn(http, 'get').mockResolvedValue({ data: {} } as never);
     await new ResourceService(request(incoming)).get('/show');
     return get.mock.calls[0][1]?.headers;
   };

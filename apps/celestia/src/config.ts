@@ -1,7 +1,7 @@
 import { GuideName } from '@went.tf/mlp-vectorclub-api-types';
-import Axios from 'axios';
 import { range } from 'lodash';
 
+import http from 'src/services/http';
 import { toPublicUrl } from 'src/utils/public-url';
 
 export type AppI18nNamespaces =
@@ -33,7 +33,7 @@ export const API_DOCS_URL = toPublicUrl(API_HOST) as string;
  * Global prefix for all api calls, no trailing slash
  */
 export const API_PREFIX = process.env.NEXT_PUBLIC_API_PREFIX || '';
-Axios.defaults.baseURL = IS_CLIENT_SIDE ? API_PREFIX : process.env.NEXT_PUBLIC_BACKEND_HOST;
+http.defaults.baseURL = IS_CLIENT_SIDE ? API_PREFIX : process.env.NEXT_PUBLIC_BACKEND_HOST;
 
 export const GUEST_AVATAR = '/img/guest.svg';
 

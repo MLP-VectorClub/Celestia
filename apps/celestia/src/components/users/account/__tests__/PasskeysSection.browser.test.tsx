@@ -91,7 +91,7 @@ describe('PasskeysSection', () => {
 
   it('shows a wrong password beside the field and adds nothing', async () => {
     state.api.passkeyRegistrationOptions.mockRejectedValue({
-      isAxiosError: true,
+      isHttpError: true,
       response: { status: 422, data: { message: 'bad', errors: { currentPassword: ['The current password is incorrect'] } }, headers: {} },
     });
     const screen = await renderSection();

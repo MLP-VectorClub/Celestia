@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import Axios from 'axios';
 import { useTranslations } from 'next-intl';
 import { FC, useEffect, useState } from 'react';
 import { Input, Label } from 'reactstrap';
@@ -7,6 +6,7 @@ import { Input, Label } from 'reactstrap';
 import { FormDialog } from 'src/components/shared/dialogs/FormDialog';
 import { TransferItem, TransferList } from 'src/components/shared/dialogs/TransferList';
 import { describeApiError, useApiMutation } from 'src/hooks';
+import http from 'src/services/http';
 import { ENDPOINTS } from 'src/utils';
 
 interface RelationsData {
@@ -38,7 +38,7 @@ export const AppearanceRelationsDialog: FC<PropTypes> = ({ appearanceId, kind, i
 
   const source = useQuery({
     queryKey: ['appearance-links', kind, appearanceId],
-    queryFn: () => Axios.get<RelationsData & ShowsData>(`/appearances/${appearanceId}/${kind}`).then((r) => r.data),
+    queryFn: () => http.get<RelationsData & ShowsData>(`/appearances/${appearanceId}/${kind}`).then((r) => r.data),
     enabled: isOpen,
     staleTime: 0,
     gcTime: 0,
@@ -60,7 +60,7 @@ export const AppearanceRelationsDialog: FC<PropTypes> = ({ appearanceId, kind, i
 
   const save = useApiMutation(
     () =>
-      Axios.put<unknown>(
+      http.put<unknown>(
         `/appearances/${appearanceId}/${kind}`,
         kind === 'relations' ? { ids: selected, mutuals: mutuals.filter((id) => selected.includes(id)) } : { ids: selected }
       ),

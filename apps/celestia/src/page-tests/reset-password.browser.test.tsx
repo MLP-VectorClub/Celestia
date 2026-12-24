@@ -56,7 +56,7 @@ describe('reset password page', () => {
 
   it('says so, and offers a new link, when the link has expired or was used', async () => {
     state.reset.mockRejectedValue({
-      isAxiosError: true,
+      isHttpError: true,
       response: {
         status: 422,
         data: { message: 'x', errors: { token: ['This link has expired or was already used, please ask for a new one'] } },
@@ -74,7 +74,7 @@ describe('reset password page', () => {
 
   it('shows the field message of a password that is not acceptable', async () => {
     state.reset.mockRejectedValue({
-      isAxiosError: true,
+      isHttpError: true,
       response: { status: 422, data: { message: 'x', errors: { newPassword: ['This password has been in a data breach'] } }, headers: {} },
     });
     const screen = await renderPage();

@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { GetNoticesCurrentResult } from '@went.tf/mlp-vectorclub-api-types';
-import Axios from 'axios';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect } from 'react';
 
 import { csrfFetcher, usefulLinksFetcher } from 'src/fetchers';
+import http from 'src/services/http';
 import { AppDispatch } from 'src/store';
 import { CoreSliceMirroredState } from 'src/store/slices';
 import { PageTitle, TFunction, Translatable } from 'src/types';
@@ -64,7 +64,7 @@ export const useTitleSetter = (dispatch: AppDispatch, { title, breadcrumbs }: Co
 export function useCurrentNotices() {
   const { data } = useQuery({
     queryKey: ['/notices/current'],
-    queryFn: () => Axios.get<GetNoticesCurrentResult>('/notices/current').then((r) => r.data),
+    queryFn: () => http.get<GetNoticesCurrentResult>('/notices/current').then((r) => r.data),
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
   });

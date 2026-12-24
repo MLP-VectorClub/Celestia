@@ -1,11 +1,11 @@
 import { GetUsefulLinksSidebarResult } from '@went.tf/mlp-vectorclub-api-types';
-import Axios from 'axios';
 
+import http from 'src/services/http';
 import { Service } from 'src/services/service-class';
 import { ENDPOINTS } from 'src/utils';
 
 export class CoreService extends Service {
-  static initCsrf = () => Axios.get<void>(ENDPOINTS.CSRF_INIT);
+  static initCsrf = () => http.get<void>(ENDPOINTS.CSRF_INIT);
 
-  getSidebarUsefulLinks = () => Axios.get<GetUsefulLinksSidebarResult>(ENDPOINTS.USEFUL_LINKS_SIDEBAR, this.getRequestOptions());
+  getSidebarUsefulLinks = () => http.get<GetUsefulLinksSidebarResult>(ENDPOINTS.USEFUL_LINKS_SIDEBAR, this.getRequestOptions());
 }

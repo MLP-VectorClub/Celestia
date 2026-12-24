@@ -48,7 +48,7 @@ describe('ForgotPasswordForm', () => {
 
   it('shows what the API says when it refuses', async () => {
     state.forgot.mockRejectedValue({
-      isAxiosError: true,
+      isHttpError: true,
       response: { status: 503, data: { message: 'Mail is down' }, headers: {} },
     });
     const screen = await renderForm();

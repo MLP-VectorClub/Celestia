@@ -1,6 +1,6 @@
 import { FetchStatus, QueryStatus } from '@tanstack/react-query';
-import { AxiosResponse } from 'axios';
 
+import { HttpResponse } from 'src/services/http';
 import { Status } from 'src/types';
 import { httpResponseMapper } from 'src/utils/common';
 
@@ -18,6 +18,6 @@ export function mapQueryStatus(status: QueryStatus, fetchStatus: FetchStatus) {
   }
 }
 
-export function requestPromiseMapper<T>(promise: Promise<AxiosResponse<T>>) {
+export function requestPromiseMapper<T>(promise: Promise<HttpResponse<T>>) {
   return promise.then((r) => r.data).catch((res: unknown) => Promise.reject(httpResponseMapper(res)));
 }

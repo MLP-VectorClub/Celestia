@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { GetAdminPostsRecentResult } from '@went.tf/mlp-vectorclub-api-types';
-import Axios from 'axios';
 import { NextPage } from 'next';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -13,6 +12,7 @@ import InlineIcon from 'src/components/shared/InlineIcon';
 import { PostListItem } from 'src/components/show/PostListItem';
 import { API_HOST } from 'src/config';
 import { useAuth } from 'src/hooks';
+import http from 'src/services/http';
 import { createAdminGetServerSideProps, fetchForAdminPage } from 'src/utils/admin-page';
 import { permission } from 'src/utils/permission';
 import { toPublicUrl } from 'src/utils/public-url';
@@ -30,7 +30,7 @@ const AdminIndexPage: NextPage<PropTypes> = ({ initialRecent }) => {
   const { user, isStaff } = useAuth();
   const recent = useQuery({
     queryKey: ['/admin/posts/recent'],
-    queryFn: () => Axios.get<GetAdminPostsRecentResult>('/admin/posts/recent').then((r) => r.data.posts),
+    queryFn: () => http.get<GetAdminPostsRecentResult>('/admin/posts/recent').then((r) => r.data.posts),
     enabled: isStaff,
     initialData: initialRecent?.posts,
   });
