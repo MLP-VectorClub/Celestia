@@ -1,15 +1,13 @@
 # "Sync to production" button for Celestia production.
 #
-# The image is built by images.yml on every push to main; the Rathalos cluster's Argo CD pins the newest one, but production is only
-# changed on purpose. Running this workflow is that purpose: GitHub sends a signed `workflow_run` webhook (event `workflow_run`, action
-# `requested`) to the receiver in the cluster (https://webhook.hammertime.cyou, Rathalos repo platform/deploy-hook). The receiver checks the
-# signature, that this is the Deploy workflow started by hand (workflow_dispatch) on main, and then asks Argo CD to sync the Application
-# `celestia-prod` (the same as pressing Sync in the Argo CD UI, including the migrate hook where the app has one). It cannot choose an image,
-# revision or application. Nothing is stored in GitHub Actions secrets and no deployment record or environment is created: the job below
-# only gives the run something to show. The result is visible in Argo CD, in the "production" deployment records its notifications write
-# and in the Discord channel.
+# Production deploys by itself: images.yml builds an image on every push to main, the Rathalos cluster's Argo CD Image Updater pins the newest
+# one and the Application `celestia-prod` has automatic sync (Rathalos repo platform/argocd/apps). Every push to main is therefore a release.
 #
-# workflow_dispatch only, never automatic: syncing production is always a deliberate decision.
+# This workflow is only for forcing a sync by hand. Running it makes GitHub send a signed `workflow_run` webhook (action `requested`) to the
+# receiver in the cluster (https://webhook.hammertime.cyou, Rathalos repo platform/deploy-hook), which checks the signature, that this is the
+# Deploy workflow started by hand (workflow_dispatch) on main, and then asks Argo CD to sync the Application (the same as pressing Sync in the
+# Argo CD UI). It cannot choose an image, revision or application. Nothing is stored in GitHub Actions secrets and no deployment record or
+# environment is created: the job below only gives the run something to show. The result is visible in Argo CD and in the Discord channel.
 name: Deploy
 
 on:
